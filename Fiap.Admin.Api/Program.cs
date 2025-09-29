@@ -11,9 +11,12 @@ using Fiap.Admin.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Database
+// Database - Connection string priority: Environment Variables > appsettings.{Environment}.json > appsettings.json
+var connectionString = builder.Configuration.GetConnectionString("Default") 
+    ?? throw new InvalidOperationException("Connection string 'Default' not found.");
+
 builder.Services.AddDbContext<FiapAdminDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+    options.UseSqlServer(connectionString));
 
 // Repositories
 builder.Services.AddScoped<IAlunoRepository, AlunoRepository>();
@@ -29,8 +32,9 @@ builder.Services.AddScoped<IMatriculaService, MatriculaService>();
 // Password Hasher
 builder.Services.AddScoped<IPasswordHasher<AdminUser>, PasswordHasher<AdminUser>>();
 
-// JWT Configuration
-var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
+// JWT Configuration - Priority: Environment Variables > appsettings.{Environment}.json
+var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() 
+    ?? throw new InvalidOperationException("JWT configuration not found.");
 builder.Services.AddSingleton(jwtOptions);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -54,6 +58,17 @@ builder.Services.AddAuthorization(options =>
         policy.RequireClaim("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "Admin"));
 });
 
+// CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 // Controllers and Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -75,6 +90,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

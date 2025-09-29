@@ -1,6 +1,52 @@
-@Fiap.Admin.Api_HostAddress = http://localhost:5041
+@baseUrl = http://localhost:8080
+@token = 
 
-GET {{Fiap.Admin.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Login
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
 
-###
+{
+  "email": "admin@fiap.com.br",
+  "password": "Admin@123"
+}
+
+### Listar Alunos
+GET {{baseUrl}}/api/v1/alunos?page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### Criar Aluno
+POST {{baseUrl}}/api/v1/alunos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "João Silva",
+  "dataNascimento": "1995-05-15",
+  "cpf": "12345678901",
+  "email": "joao.silva@email.com",
+  "senha": "MinhaSenh@123"
+}
+
+### Listar Turmas
+GET {{baseUrl}}/api/v1/turmas
+Authorization: Bearer {{token}}
+
+### Criar Turma
+POST {{baseUrl}}/api/v1/turmas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Análise e Desenvolvimento de Sistemas",
+  "descricao": "Curso superior de tecnologia"
+}
+
+### Matricular Aluno
+POST {{baseUrl}}/api/v1/matriculas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "alunoId": "guid-do-aluno",
+  "turmaId": "guid-da-turma"
+}
