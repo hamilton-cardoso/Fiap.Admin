@@ -1,0 +1,1 @@
+// Arquivo removido - testes específicos criados em arquivos separados
